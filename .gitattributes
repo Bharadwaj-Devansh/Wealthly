@@ -1,0 +1,3 @@
+# run.bat must keep Windows (CRLF) line endings, even in ZIP downloads
+*.bat -text
+*.sh text eol=lf
