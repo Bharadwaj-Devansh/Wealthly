@@ -1,0 +1,12 @@
+# compiled classes (created by run.bat / run.sh)
+out/
+*.class
+
+# your personal data (created when the app runs)
+data/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+bin/
