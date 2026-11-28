@@ -16,11 +16,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * TRANSACTIONS screen: add, edit, delete, search and view all incomes & expenses.
- */
 public class TransactionPanel extends JPanel {
-
     private final FinanceManager manager;
     private final MainWindow window;
 
@@ -34,7 +30,6 @@ public class TransactionPanel extends JPanel {
     private final DefaultTableModel tableModel;
     private final JTable table;
 
-    /** The transactions currently shown in the table (row 0 = shown.get(0), ...). */
     private List<Transaction> shown = new ArrayList<>();
 
     public TransactionPanel(FinanceManager manager, MainWindow window) {
@@ -43,7 +38,6 @@ public class TransactionPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // ----- Top: the "Add Transaction" form -----
         JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT));
         form.setBorder(BorderFactory.createTitledBorder("Add Transaction"));
         InputHelper.addField(form, "Type:", typeBox);
@@ -55,15 +49,14 @@ public class TransactionPanel extends JPanel {
         form.add(addButton);
 
         updateCategories();
-        typeBox.addActionListener(e -> updateCategories());   // change categories when type changes
+        typeBox.addActionListener(e -> updateCategories());
         addButton.addActionListener(e -> addTransaction());
 
-        // ----- Centre: search box + table -----
         String[] columns = {"Type", "Date", "Category", "Amount", "Note"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false;   // user cannot type directly in the table
+                return false;
             }
         };
         table = new JTable(tableModel);
@@ -75,7 +68,7 @@ public class TransactionPanel extends JPanel {
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
-                refresh();   // filter the table while the user types
+                refresh();
             }
         });
 
@@ -83,7 +76,6 @@ public class TransactionPanel extends JPanel {
         centre.add(searchBar, BorderLayout.NORTH);
         centre.add(new JScrollPane(table), BorderLayout.CENTER);
 
-        // ----- Bottom: edit / delete buttons -----
         JButton editButton = new JButton("Edit Selected");
         JButton deleteButton = new JButton("Delete Selected");
         editButton.addActionListener(e -> editSelected());
@@ -97,7 +89,6 @@ public class TransactionPanel extends JPanel {
         add(buttons, BorderLayout.SOUTH);
     }
 
-    /** Shows Income categories or Expense categories depending on the chosen type. */
     private void updateCategories() {
         categoryBox.removeAllItems();
         String[] categories = typeBox.getSelectedItem().equals("Income") ? Income.CATEGORIES : Expense.CATEGORIES;
@@ -113,7 +104,6 @@ public class TransactionPanel extends JPanel {
             String category = (String) categoryBox.getSelectedItem();
             String note = noteField.getText().trim();
 
-            // POLYMORPHISM: the variable type is Transaction, the object is Income OR Expense
             Transaction t;
             if (typeBox.getSelectedItem().equals("Income")) {
                 t = new Income(amount, category, date, note);
@@ -125,10 +115,9 @@ public class TransactionPanel extends JPanel {
             amountField.setText("");
             noteField.setText("");
             window.refreshAll();
-
-        } catch (InvalidAmountException e) {          // our custom exception
+        } catch (InvalidAmountException e) {
             InputHelper.showError(this, e.getMessage());
-        } catch (DateTimeParseException e) {           // built-in exception
+        } catch (DateTimeParseException e) {
             InputHelper.showError(this, "Date must be in the format yyyy-mm-dd, e.g. 2026-11-27");
         }
     }
@@ -141,7 +130,7 @@ public class TransactionPanel extends JPanel {
         }
         Transaction t = shown.get(row);
         String newAmount = JOptionPane.showInputDialog(this, "New amount:", t.getAmount());
-        if (newAmount == null) return;                 // user pressed Cancel
+        if (newAmount == null) return;
         String newNote = JOptionPane.showInputDialog(this, "New note:", t.getNote());
         if (newNote == null) return;
 
@@ -171,10 +160,9 @@ public class TransactionPanel extends JPanel {
         String text = searchField.getText();
         shown = text.trim().isEmpty() ? manager.getTransactions() : manager.search(text);
 
-        // sort newest first (lambda used as a Comparator)
         shown.sort((a, b) -> b.getDate().compareTo(a.getDate()));
 
-        tableModel.setRowCount(0);   // clear the table
+        tableModel.setRowCount(0);
         for (Transaction t : shown) {
             tableModel.addRow(new Object[]{
                     t.getType(), t.getDate(), t.getCategory(), InputHelper.money(t.getAmount()), t.getNote()

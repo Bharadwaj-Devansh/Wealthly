@@ -9,11 +9,7 @@ import java.awt.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
-/**
- * GOALS screen: create savings goals and see a progress bar for each one.
- */
 public class GoalPanel extends JPanel {
-
     private final FinanceManager manager;
     private final MainWindow window;
 
@@ -28,7 +24,6 @@ public class GoalPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // ----- Form -----
         JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT));
         form.setBorder(BorderFactory.createTitledBorder("New Savings Goal"));
         InputHelper.addField(form, "Goal name:", nameField);
@@ -38,10 +33,9 @@ public class GoalPanel extends JPanel {
         form.add(addButton);
         addButton.addActionListener(e -> addGoal());
 
-        // ----- List of goals (one row per goal, stacked vertically) -----
         goalsList.setLayout(new BoxLayout(goalsList, BoxLayout.Y_AXIS));
         JPanel holder = new JPanel(new BorderLayout());
-        holder.add(goalsList, BorderLayout.NORTH);   // keeps rows at the top
+        holder.add(goalsList, BorderLayout.NORTH);
         JScrollPane scroll = new JScrollPane(holder);
         scroll.setBorder(BorderFactory.createTitledBorder("My Goals"));
 
@@ -69,7 +63,6 @@ public class GoalPanel extends JPanel {
         }
     }
 
-    /** Builds one row: name + details | progress bar | buttons. */
     private JPanel createGoalRow(FinancialGoal goal) {
         JPanel row = new JPanel(new BorderLayout(15, 0));
         row.setBorder(BorderFactory.createCompoundBorder(
@@ -83,7 +76,7 @@ public class GoalPanel extends JPanel {
 
         JProgressBar bar = new JProgressBar(0, 100);
         bar.setValue(goal.getProgressPercent());
-        bar.setStringPainted(true);   // shows "45%" on the bar
+        bar.setStringPainted(true);
         bar.setString(goal.isCompleted() ? "COMPLETED!" : goal.getProgressPercent() + "%");
 
         JButton addMoneyButton = new JButton("Add Money");
@@ -105,7 +98,7 @@ public class GoalPanel extends JPanel {
 
     private void addMoney(FinancialGoal goal) {
         String input = JOptionPane.showInputDialog(this, "How much money to add to '" + goal.getName() + "'?");
-        if (input == null) return;   // Cancel pressed
+        if (input == null) return;
         try {
             manager.addMoneyToGoal(goal, InputHelper.parseAmount(input));
             if (goal.isCompleted()) {

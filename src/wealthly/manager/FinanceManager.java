@@ -9,56 +9,28 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.PriorityQueue;
 
-/**
- * FinanceManager = the "brain" of the app. It stores ALL the data.
- *
- * JAVA COLLECTIONS used here:
- *   ArrayList<Transaction>    -> list of all incomes & expenses
- *   HashMap<String, Budget>   -> category name  ->  budget  (fast lookup by key)
- *   PriorityQueue<Bill>       -> bills automatically ordered by due date
- *   ArrayList<FinancialGoal>  -> list of savings goals
- *
- * SYNCHRONIZATION:
- *   The GUI and two background threads all use this object at the same time.
- *   Every method is "synchronized", so only ONE thread can be inside this
- *   object at a time. This stops the data from getting mixed up.
- *
- * COMPOSITION / AGGREGATION:
- *   FinanceManager HAS-A list of transactions, bills, budgets and goals.
- */
 public class FinanceManager {
-
     private final ArrayList<Transaction> transactions = new ArrayList<>();
     private final HashMap<String, Budget> budgets = new HashMap<>();
     private final PriorityQueue<Bill> bills = new PriorityQueue<>();
     private final ArrayList<FinancialGoal> goals = new ArrayList<>();
 
-    private boolean loading = false;   // while loading from files we don't save
+    private boolean loading = false;
 
-    // =====================================================================
-    //  LOAD / SAVE
-    // =====================================================================
-
-    /** Called once when the app starts. */
     public synchronized void loadData() {
         loading = true;
         boolean found = FileHandler.loadAll(this);
         loading = false;
         if (!found) {
-            addSampleData();   // first run: no files yet, so show some example data
+            addSampleData();
         }
     }
 
-    /** Saves everything to the data/ folder. Called after every change. */
     public synchronized void save() {
         if (!loading) {
             FileHandler.saveAll(this);
         }
     }
-
-    // =====================================================================
-    //  TRANSACTIONS
-    // =====================================================================
 
     public synchronized void addTransaction(Transaction t) {
         transactions.add(t);
@@ -70,7 +42,6 @@ public class FinanceManager {
         save();
     }
 
-    /** Edit = change the amount and note of an existing transaction. */
     public synchronized void editTransaction(Transaction t, double newAmount, String newNote)
             throws InvalidAmountException {
         t.setAmount(newAmount);
@@ -78,12 +49,10 @@ public class FinanceManager {
         save();
     }
 
-    /** Returns a COPY, so the GUI can loop over it safely while threads run. */
     public synchronized List<Transaction> getTransactions() {
         return new ArrayList<>(transactions);
     }
 
-    /** Search by category or note (String methods: toLowerCase + contains). */
     public synchronized List<Transaction> search(String text) {
         String key = text.toLowerCase().trim();
         List<Transaction> result = new ArrayList<>();
@@ -117,7 +86,6 @@ public class FinanceManager {
         return total;
     }
 
-    /** POLYMORPHISM: getSignedAmount() is + for Income and - for Expense. */
     public synchronized double getBalance() {
         double balance = 0;
         for (Transaction t : transactions) {
@@ -126,7 +94,6 @@ public class FinanceManager {
         return balance;
     }
 
-    /** HashMap: category -> total money spent in that category. */
     public synchronized HashMap<String, Double> getSpendingByCategory() {
         HashMap<String, Double> map = new HashMap<>();
         for (Transaction t : transactions) {
@@ -138,11 +105,6 @@ public class FinanceManager {
         return map;
     }
 
-    // =====================================================================
-    //  BUDGETS
-    // =====================================================================
-
-    /** If a budget for this category already exists, it is replaced. */
     public synchronized void setBudget(String category, double limit) throws InvalidAmountException {
         if (limit <= 0) {
             throw new InvalidAmountException("Budget limit must be greater than 0.");
@@ -160,10 +122,6 @@ public class FinanceManager {
         return new ArrayList<>(budgets.values());
     }
 
-    // =====================================================================
-    //  BILLS
-    // =====================================================================
-
     public synchronized void addBill(Bill bill) {
         bills.add(bill);
         save();
@@ -174,10 +132,6 @@ public class FinanceManager {
         save();
     }
 
-    /**
-     * Marks a bill as paid and records it as an Expense automatically.
-     * If the bill is monthly, next month's bill is created.
-     */
     public synchronized void payBill(Bill bill) throws InvalidAmountException {
         bill.markPaid();
         transactions.add(new Expense(bill.getAmount(), "Bills", LocalDate.now(), "Paid bill: " + bill.getName()));
@@ -187,11 +141,6 @@ public class FinanceManager {
         save();
     }
 
-    /**
-     * A PriorityQueue does not keep its items in order when you loop over it.
-     * Only poll() gives the "smallest" (earliest due) item. So we copy the queue
-     * and poll() one by one to get a fully sorted list.
-     */
     public synchronized List<Bill> getBillsSorted() {
         PriorityQueue<Bill> copy = new PriorityQueue<>(bills);
         List<Bill> sorted = new ArrayList<>();
@@ -208,10 +157,6 @@ public class FinanceManager {
         }
         return count;
     }
-
-    // =====================================================================
-    //  GOALS
-    // =====================================================================
 
     public synchronized void addGoal(FinancialGoal goal) {
         goals.add(goal);
@@ -232,10 +177,6 @@ public class FinanceManager {
         return new ArrayList<>(goals);
     }
 
-    // =====================================================================
-    //  SAMPLE DATA (only used the very first time the app runs)
-    // =====================================================================
-
     private void addSampleData() {
         LocalDate today = LocalDate.now();
         try {
@@ -248,9 +189,9 @@ public class FinanceManager {
             transactions.add(new Expense(3000, "Education", today.minusDays(12), "Java book and course"));
             transactions.add(new Expense(500, "Entertainment", today.minusDays(3), "Movie tickets"));
 
-            budgets.put("Food", new Budget("Food", 3000));          // 2700 spent -> WARNING
-            budgets.put("Shopping", new Budget("Shopping", 2000));  // 2500 spent -> OVER BUDGET
-            budgets.put("Travel", new Budget("Travel", 2000));      //  900 spent -> OK
+            budgets.put("Food", new Budget("Food", 3000));
+            budgets.put("Shopping", new Budget("Shopping", 2000));
+            budgets.put("Travel", new Budget("Travel", 2000));
 
             bills.add(new Bill("Mobile Recharge", 299, today.plusDays(2), true, false));
             bills.add(new Bill("WiFi", 799, today.plusDays(6), true, false));

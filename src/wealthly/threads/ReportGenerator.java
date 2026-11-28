@@ -12,15 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * REPORT GENERATION THREAD (implements Runnable)
- * ----------------------------------------------
- * Started when the user clicks "Generate Report" on the Dashboard.
- * Builds a text report using StringBuilder and writes it to data/report.txt.
- * It runs on a NEW thread, so the GUI stays responsive while the report is made.
- */
 public class ReportGenerator implements Runnable {
-
     private final FinanceManager manager;
     private final MainWindow window;
 
@@ -31,7 +23,6 @@ public class ReportGenerator implements Runnable {
 
     @Override
     public void run() {
-        // StringBuilder is faster than "+" when joining many strings
         StringBuilder sb = new StringBuilder();
         sb.append("========== WEALTHLY FINANCE REPORT ==========\n");
         sb.append("Generated on: ").append(LocalDateTime.now().withNano(0)).append("\n\n");
@@ -45,8 +36,6 @@ public class ReportGenerator implements Runnable {
             sb.append(entry.getKey()).append(" : Rs ").append(entry.getValue()).append("\n");
         }
 
-        // POLYMORPHISM: Transactions, Bills and Goals are all "Displayable",
-        // so we can put them in one list and call getDetails() on each.
         List<Displayable> everything = new ArrayList<>();
         everything.addAll(manager.getTransactions());
         everything.addAll(manager.getBillsSorted());

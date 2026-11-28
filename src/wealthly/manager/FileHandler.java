@@ -9,34 +9,15 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * FILE HANDLING
- * -------------
- * Saves all data into simple text files inside the "data" folder, so nothing is
- * lost when the app is closed. Every line is one record, values separated by commas.
- *
- *   data/transactions.txt   ->  EXPENSE,1200.0,Food,2026-11-12,Canteen
- *   data/budgets.txt        ->  Food,3000.0
- *   data/bills.txt          ->  WiFi,799.0,2026-12-03,true,false
- *   data/goals.txt          ->  New Laptop,60000.0,15000.0,2027-05-27
- *
- * All methods are STATIC: we call them as FileHandler.saveAll(...) without
- * creating a FileHandler object.
- */
 public class FileHandler {
-
     public static final String DATA_FOLDER = "data";
     private static final String TRANSACTIONS_FILE = DATA_FOLDER + "/transactions.txt";
     private static final String BUDGETS_FILE = DATA_FOLDER + "/budgets.txt";
     private static final String BILLS_FILE = DATA_FOLDER + "/bills.txt";
     private static final String GOALS_FILE = DATA_FOLDER + "/goals.txt";
 
-    // =====================================================================
-    //  SAVE
-    // =====================================================================
-
     public static void saveAll(FinanceManager manager) {
-        new File(DATA_FOLDER).mkdirs();   // create the folder if it doesn't exist
+        new File(DATA_FOLDER).mkdirs();
 
         List<String> lines = new ArrayList<>();
         for (Transaction t : manager.getTransactions()) lines.add(t.toFileLine());
@@ -55,7 +36,6 @@ public class FileHandler {
         writeLines(GOALS_FILE, lines);
     }
 
-    /** Writes a list of lines into a file. "try-with-resources" closes the file automatically. */
     private static void writeLines(String fileName, List<String> lines) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
             for (String line : lines) {
@@ -67,11 +47,6 @@ public class FileHandler {
         }
     }
 
-    // =====================================================================
-    //  LOAD
-    // =====================================================================
-
-    /** Returns false if there are no saved files yet (first time running the app). */
     public static boolean loadAll(FinanceManager manager) {
         if (!new File(TRANSACTIONS_FILE).exists()) {
             return false;
@@ -79,7 +54,7 @@ public class FileHandler {
 
         for (String line : readLines(TRANSACTIONS_FILE)) {
             try {
-                String[] p = line.split(",", -1);   // p = parts
+                String[] p = line.split(",", -1);
                 double amount = Double.parseDouble(p[1]);
                 LocalDate date = LocalDate.parse(p[3]);
                 if (p[0].equals("INCOME")) {
@@ -89,7 +64,6 @@ public class FileHandler {
                 }
             } catch (NumberFormatException | DateTimeParseException
                      | ArrayIndexOutOfBoundsException | InvalidAmountException e) {
-                // MULTI-CATCH: one bad line should not crash the whole app
                 System.out.println("Skipping bad line in transactions.txt: " + line);
             }
         }
@@ -125,7 +99,6 @@ public class FileHandler {
         return true;
     }
 
-    /** Reads every non-empty line of a file. If the file is missing, returns an empty list. */
     private static List<String> readLines(String fileName) {
         List<String> lines = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
@@ -136,7 +109,6 @@ public class FileHandler {
                 }
             }
         } catch (FileNotFoundException e) {
-            // file not created yet - that's fine, just return the empty list
         } catch (IOException e) {
             System.out.println("Could not read " + fileName + ": " + e.getMessage());
         }

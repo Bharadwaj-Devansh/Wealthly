@@ -8,13 +8,7 @@ import wealthly.threads.ReportGenerator;
 import javax.swing.*;
 import java.awt.*;
 
-/**
- * DASHBOARD - the home screen.
- * Shows 4 summary cards, the bar chart, upcoming bills, goal progress,
- * and a button that starts the Report Generation thread.
- */
 public class DashboardPanel extends JPanel {
-
     private final FinanceManager manager;
 
     private final JLabel incomeLabel = new JLabel();
@@ -29,7 +23,6 @@ public class DashboardPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // ----- Top: 4 cards -----
         JPanel cards = new JPanel(new GridLayout(1, 4, 10, 0));
         cards.add(createCard("Total Income", incomeLabel, MainWindow.GREEN));
         cards.add(createCard("Total Expense", expenseLabel, MainWindow.RED));
@@ -37,11 +30,9 @@ public class DashboardPanel extends JPanel {
         cards.add(createCard("Unpaid Bills", billsLabel, MainWindow.ORANGE));
         add(cards, BorderLayout.NORTH);
 
-        // ----- Centre: chart -----
         chart = new ChartPanel(manager);
         add(chart, BorderLayout.CENTER);
 
-        // ----- Right: upcoming bills + goals -----
         summaryArea.setEditable(false);
         summaryArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
         JScrollPane summaryScroll = new JScrollPane(summaryArea);
@@ -49,7 +40,6 @@ public class DashboardPanel extends JPanel {
         summaryScroll.setBorder(BorderFactory.createTitledBorder("Upcoming Bills & Goals"));
         add(summaryScroll, BorderLayout.EAST);
 
-        // ----- Bottom: report button -----
         JButton reportButton = new JButton("Generate Report  (runs on a new thread)");
         reportButton.addActionListener(e -> {
             Thread reportThread = new Thread(new ReportGenerator(manager, window), "Report-Thread");
@@ -61,7 +51,6 @@ public class DashboardPanel extends JPanel {
         add(bottom, BorderLayout.SOUTH);
     }
 
-    /** Builds one coloured card with a title and a big number. */
     private JPanel createCard(String title, JLabel valueLabel, Color color) {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(color);
@@ -98,6 +87,6 @@ public class DashboardPanel extends JPanel {
         }
         summaryArea.setText(sb.toString());
 
-        chart.repaint();   // ask Java to call paintComponent() again
+        chart.repaint();
     }
 }

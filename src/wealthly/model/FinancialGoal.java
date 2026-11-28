@@ -4,12 +4,7 @@ import wealthly.exception.InvalidAmountException;
 
 import java.time.LocalDate;
 
-/**
- * FinancialGoal = something we are saving money for.
- * Example: "New Laptop", target Rs 60000, saved Rs 15000 so far.
- */
 public class FinancialGoal implements Displayable {
-
     private final String name;
     private final double targetAmount;
     private double savedAmount;
@@ -27,7 +22,6 @@ public class FinancialGoal implements Displayable {
     public double getSavedAmount()  { return savedAmount; }
     public LocalDate getDeadline()  { return deadline; }
 
-    /** Add money to the goal. Throws our custom exception if the amount is wrong. */
     public void addMoney(double amount) throws InvalidAmountException {
         if (amount <= 0) {
             throw new InvalidAmountException("Amount to add must be greater than 0.");
@@ -35,7 +29,6 @@ public class FinancialGoal implements Displayable {
         savedAmount = savedAmount + amount;
     }
 
-    /** Progress from 0 to 100 (never more than 100). */
     public int getProgressPercent() {
         int percent = (int) ((savedAmount / targetAmount) * 100);
         return Math.min(percent, 100);

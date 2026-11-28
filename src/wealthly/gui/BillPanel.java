@@ -11,12 +11,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
-/**
- * BILLS screen: add bills, mark them paid, delete them.
- * Bills are stored in a PriorityQueue, so the bill due soonest is always on top.
- */
 public class BillPanel extends JPanel {
-
     private final FinanceManager manager;
     private final MainWindow window;
 
@@ -34,7 +29,6 @@ public class BillPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // ----- Form -----
         JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT));
         form.setBorder(BorderFactory.createTitledBorder("Add Bill"));
         InputHelper.addField(form, "Bill name:", nameField);
@@ -45,7 +39,6 @@ public class BillPanel extends JPanel {
         form.add(addButton);
         addButton.addActionListener(e -> addBill());
 
-        // ----- Table -----
         String[] columns = {"Bill", "Amount", "Due Date", "Days Left", "Type", "Status"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
@@ -56,7 +49,6 @@ public class BillPanel extends JPanel {
         table = new JTable(tableModel);
         table.setRowHeight(24);
 
-        // ----- Buttons -----
         JButton payButton = new JButton("Mark Selected as Paid");
         JButton deleteButton = new JButton("Delete Selected");
         payButton.addActionListener(e -> paySelected());
@@ -123,7 +115,7 @@ public class BillPanel extends JPanel {
     }
 
     public void refresh() {
-        shown = manager.getBillsSorted();   // already sorted by due date (PriorityQueue)
+        shown = manager.getBillsSorted();
         tableModel.setRowCount(0);
         for (Bill b : shown) {
             String status;

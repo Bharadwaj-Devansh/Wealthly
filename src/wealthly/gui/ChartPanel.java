@@ -9,17 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * GRAPHICS - a bar chart drawn by hand.
- * ----------------------------------
- * We override paintComponent(Graphics g), which Java calls every time this panel
- * needs to be drawn. Inside it we draw text and rectangles ourselves.
- * (This is the same idea as the paint() method in an Applet.)
- *
- * Bars: Income (green), Expense (red), then spending in each category (blue).
- */
 public class ChartPanel extends JPanel {
-
     private final FinanceManager manager;
 
     public ChartPanel(FinanceManager manager) {
@@ -34,7 +24,6 @@ public class ChartPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // 1. Collect the bars we want to draw
         List<String> labels = new ArrayList<>();
         List<Double> values = new ArrayList<>();
         List<Color> colors = new ArrayList<>();
@@ -42,7 +31,6 @@ public class ChartPanel extends JPanel {
         labels.add("Total Income");  values.add(manager.getTotalIncome());  colors.add(MainWindow.GREEN);
         labels.add("Total Expense"); values.add(manager.getTotalExpense()); colors.add(MainWindow.RED);
 
-        // TreeMap keeps the categories sorted alphabetically
         TreeMap<String, Double> byCategory = new TreeMap<>(manager.getSpendingByCategory());
         for (Map.Entry<String, Double> entry : byCategory.entrySet()) {
             labels.add("   " + entry.getKey());
@@ -50,13 +38,11 @@ public class ChartPanel extends JPanel {
             colors.add(MainWindow.BLUE);
         }
 
-        // 2. Find the biggest value, so the longest bar fills the width
         double max = 1;
         for (double v : values) {
             max = Math.max(max, v);
         }
 
-        // 3. Draw each bar
         int labelWidth = 130;
         int amountWidth = 120;
         int top = 30;

@@ -4,11 +4,7 @@ import wealthly.exception.InvalidAmountException;
 
 import java.time.LocalDate;
 
-/**
- * Expense IS-A Transaction  (INHERITANCE using "extends").
- */
 public class Expense extends Transaction {
-
     public static final String[] CATEGORIES =
             {"Food", "Travel", "Shopping", "Bills", "Education", "Entertainment", "Health", "Other"};
 
@@ -24,6 +20,6 @@ public class Expense extends Transaction {
 
     @Override
     public double getSignedAmount() {
-        return -getAmount();                   // money going OUT -> negative
+        return -getAmount();
     }
 }
